@@ -82,6 +82,10 @@ summary{cursor:pointer;color:var(--mute)}
 .card img{display:block;width:100%;height:140px;object-fit:cover;margin:8px 0;border-radius:8px;background:var(--col);cursor:zoom-in}
 #zoom{width:auto;max-width:94vw;padding:8px}
 #big{display:block;max-width:100%;max-height:85vh}
+#remind{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;padding:16px 24px 0}
+#remind>div{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:12px;padding:12px 14px}
+#hanzi{font-size:28px}
+#alarmText{white-space:pre-line}
 </style>
 </head>
 <body>
@@ -93,6 +97,14 @@ summary{cursor:pointer;color:var(--mute)}
   <button id="open" type="button" class="add">+ New task</button>
   <div class="bar" title="Completion progress"><i id="progress"></i></div>
 </header>
+<aside id="remind">
+  <div><b id="todoText">⏰ Loading your tasks…</b>
+    <label>Pop-up reminder <select id="every"><option value="0">Off</option><option value="30" selected>Every 30 min</option><option value="60">Every hour</option></select></label></div>
+  <div><span class="word"><b id="hanzi" lang="zh-CN"></b> <span id="meaning"></span></span>
+    <span><select id="level" aria-label="HSK level"><option value="3">HSK 3</option><option value="4">HSK 4</option><option value="5">HSK 5</option><option value="6">HSK 6</option></select>
+    <button id="say" type="button">🔊 Listen</button> <button id="next" type="button">Next word</button> <button id="studied" type="button"></button></span></div>
+</aside>
+<dialog id="alarm" class="modal"><h3>⏰ Reminder</h3><p id="alarmText"></p><button class="add" onclick="this.closest('dialog').close()">Got it</button></dialog>
 <nav><label for="people">View tasks of</label> <select id="people"></select></nav>
 <main id="board"></main>
 <dialog id="welcome" class="modal"><form id="hello">
@@ -141,6 +153,7 @@ for (const [key, name] of Object.entries(COLS)) {
 // Vẽ lại bảng, thẻ đổi chỗ sẽ trượt mượt (kỹ thuật FLIP)
 function render() {
   renderPeople();
+  $('todoText').textContent = '⏰ ' + todoText();
   const old = {};
   document.querySelectorAll('.card').forEach(c => old[c.dataset.id] = c.getBoundingClientRect());
   for (const key in COLS) {
@@ -198,6 +211,53 @@ function dueTag(t) {
 let myKey = '';
 const isCreator = t => t.key ? t.key === myKey : plain(t.by) === plain(me);
 const canMove = t => isCreator(t) || (!!t.who && plain(t.who) === plain(me));
+
+// Từ vựng: [chữ Hán, pinyin, nghĩa]. Thêm từ mới vào đúng cấp nếu muốn
+const HSK = {
+  3: [['环境','huánjìng','môi trường'],['习惯','xíguàn','thói quen'],['决定','juédìng','quyết định'],['解决','jiějué','giải quyết'],['影响','yǐngxiǎng','ảnh hưởng'],['复习','fùxí','ôn tập']],
+  4: [['坚持','jiānchí','kiên trì'],['经验','jīngyàn','kinh nghiệm'],['计划','jìhuà','kế hoạch'],['积累','jīlěi','tích luỹ'],['效果','xiàoguǒ','hiệu quả'],['提醒','tíxǐng','nhắc nhở']],
+  5: [['效率','xiàolǜ','hiệu suất'],['克服','kèfú','khắc phục'],['把握','bǎwò','nắm bắt'],['保持','bǎochí','duy trì'],['承担','chéngdān','đảm nhận'],['落后','luòhòu','tụt hậu']],
+  6: [['拖延','tuōyán','trì hoãn'],['督促','dūcù','đôn đốc'],['锲而不舍','qiè ér bù shě','bền bỉ không bỏ cuộc'],['循序渐进','xúnxù jiànjìn','tiến từng bước'],['精益求精','jīng yì qiú jīng','đã tốt còn muốn tốt hơn'],['一丝不苟','yì sī bù gǒu','cẩn thận tỉ mỉ']]
+};
+const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; };
+let wordNo = new Date().getDate(), word;
+function showWord() {
+  const list = HSK[$('level').value];
+  word = list[wordNo % list.length];
+  $('hanzi').textContent = word[0];
+  $('meaning').textContent = word[1] + ': ' + word[2];
+}
+function showStudied() {
+  $('studied').textContent = store('studied') === new Date().toDateString() ? '✅ Studied today' : 'Mark as studied';
+}
+function todoText() {
+  const mine = tasks.filter(t => t.status !== 'done' && plain(owner(t)) === plain(me));
+  const late = mine.filter(t => t.due && t.due < today()).length;
+  document.title = (mine.length ? '(' + mine.length + ') ' : '') + 'S & S Task';
+  return mine.length ? 'You have ' + mine.length + ' unfinished task(s)' + (late ? ', ' + late + ' overdue' : '') : 'All your tasks are done 🎉';
+}
+$('level').value = store('level') || '3';
+$('every').value = store('every') || '30';
+$('level').onchange = () => { store('level', $('level').value); showWord(); };
+$('next').onclick = () => { wordNo++; showWord(); };
+$('say').onclick = () => {
+  if (!window.speechSynthesis) return toast('Audio is not supported on this browser');
+  const u = new SpeechSynthesisUtterance(word[0]); u.lang = 'zh-CN';
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+};
+$('studied').onclick = () => { store('studied', new Date().toDateString()); showStudied(); toast('加油! Great job'); };
+$('every').onchange = () => { store('every', $('every').value); lastAlarm = Date.now(); };
+let lastAlarm = Date.now();
+setInterval(() => {
+  const gap = Number($('every').value) * 60000;
+  showStudied();
+  if (!gap || Date.now() - lastAlarm < gap || document.querySelector('dialog[open]')) return;
+  lastAlarm = Date.now(); wordNo++; showWord();
+  const study = store('studied') === new Date().toDateString() ? '' : '\n\n📚 Time to study Chinese: ' + word[0] + ' (' + word[1] + ') ' + word[2];
+  $('alarmText').textContent = todoText() + study;
+  $('alarm').showModal();
+}, 30000);
+showWord(); showStudied();
 
 // Ảnh: lấy từ Drive một lần rồi nhớ lại
 const images = new Map();
