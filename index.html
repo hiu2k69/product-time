@@ -37,7 +37,6 @@ article p{margin:0 0 8px;font-weight:600;white-space:pre-wrap;overflow-wrap:anyw
 .say{display:flex;gap:6px;margin-top:8px}.say input{flex:1;min-width:0}
 dialog{width:min(420px,calc(100vw - 24px));border:0;border-radius:18px;padding:20px;background:var(--card);color:var(--ink);box-shadow:0 24px 70px #0005}
 dialog::backdrop{background:#0b0e1c80}
-dialog[open]{animation:in .18s ease-out}
 dialog form{display:flex;flex-direction:column;gap:10px}
 summary{cursor:pointer;color:var(--mute)}details>label{display:block;margin-top:10px}details input{display:block;width:100%}
 .chips{display:flex;gap:8px}.chips label{flex:1;text-align:center;border:1px solid var(--line);border-radius:10px;padding:6px;cursor:pointer}
@@ -57,9 +56,48 @@ section{animation:in .5s backwards}section:nth-child(2){animation-delay:.1s}sect
 .face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;background:var(--col);border-radius:14px;backface-visibility:hidden}
 .back{transform:rotateY(180deg)}#hanzi{font-size:44px}
 #study .row{margin-top:10px;justify-content:space-between}
+header{animation:down .5s}
+h1{background:linear-gradient(90deg,var(--brand),#ec4899,#22c58b,var(--brand));background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 6s linear infinite}
+.bar{overflow:hidden}.bar i{background:linear-gradient(90deg,var(--brand),#22c58b,var(--brand));background-size:200%;animation:flow 3s linear infinite}
+button:not(#flip){position:relative;overflow:hidden}
+@media (max-width:760px){button#add{position:fixed}}
+.ripple{position:absolute;width:16px;height:16px;margin:-8px;border-radius:50%;background:currentColor;opacity:.35;pointer-events:none;animation:ripple .5s forwards}
+section{transition:transform .2s,border-color .2s}section.over{transform:scale(1.02)}
+h2 span{display:inline-block}
+.tag.late{animation:pulse 1.4s infinite}
+dialog[open]{animation:pop .35s cubic-bezier(.2,1.5,.4,1)}
+#gate.shake{animation:shake .4s}
+@keyframes down{from{opacity:0;transform:translateY(-30px)}}
+@keyframes flow{to{background-position:-300% 0}}
+@keyframes ripple{to{transform:scale(10);opacity:0}}
+@keyframes pulse{50%{opacity:.5}}
+@keyframes pop{from{opacity:0;transform:translateY(30px) scale(.85)}}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
 @keyframes in{from{opacity:0;transform:translateY(12px)}}
 @media (max-width:760px){main{grid-template-columns:1fr}dialog{margin-bottom:12px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Giao diện mới */
+body{background:radial-gradient(60vw 50vh at 0 0,#6366f12b,transparent),radial-gradient(55vw 50vh at 100% 0,#ec489924,transparent),radial-gradient(60vw 55vh at 50% 100%,#10b98122,transparent),var(--bg);background-attachment:fixed}
+header{margin-top:16px;width:min(1180px,100% - 24px);padding:16px 18px;border-radius:22px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 80%,transparent);backdrop-filter:blur(14px);box-shadow:0 10px 40px #31276b14}
+h1{font-size:26px;letter-spacing:-.03em}
+input,select,textarea,button{border-radius:12px}
+.primary{background:linear-gradient(135deg,var(--brand),#a855f7);border:0;box-shadow:0 6px 18px #6366f155}
+main{gap:18px;padding-top:18px}
+section{--tone:#6366f1;border-radius:22px;padding:12px;background:color-mix(in srgb,var(--tone) 9%,var(--card));box-shadow:inset 0 4px 0 var(--tone)}
+section:nth-child(2){--tone:#f59e0b}section:nth-child(3){--tone:#10b981}
+h2{align-items:center;font-size:15px;margin-top:8px}
+h2 span{min-width:28px;text-align:center;border-radius:20px;background:var(--tone);color:#fff}
+article{border-radius:16px;padding:15px;border:1px solid var(--line);box-shadow:0 4px 14px #31276b12}
+article:hover{border-color:var(--tone);box-shadow:0 14px 32px #31276b24}
+article p{font-size:15px}
+.done{opacity:.75}
+.avatar{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#fff;font-size:12px}
+.row .end{background:var(--tone);border:0;color:#fff;padding:6px 14px}
+.list:empty::after{content:'✨ Nothing here yet';width:100%;padding:28px 8px;text-align:center;border:2px dashed var(--line);border-radius:16px}
+dialog{border:1px solid var(--line);border-radius:24px;padding:24px}
+dialog::backdrop{background:#0b0e1c8c;backdrop-filter:blur(8px)}
+.face{background:linear-gradient(135deg,#6366f126,#ec489926)}
+@media (max-width:760px){header{margin-top:8px}#add{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;padding:13px 20px;border-radius:30px}}
 </style>
 </head>
 <body>
@@ -131,7 +169,8 @@ function render() {
   $('names').replaceChildren(...[...names.values()].map(n => new Option(n)));
   for (const key in COLS) {
     const list = live.filter(t => (COLS[t.status] ? t.status : 'todo') === key && (!picked || plain(owner(t)) === picked));
-    $('n-' + key).textContent = list.length;
+    const count = $('n-' + key);
+    if (count.textContent !== String(list.length)) { count.textContent = list.length; if (!calm) count.animate([{transform:'scale(1.8)'}, {transform:'none'}], 300); }
     $(key).replaceChildren(...list.map(card));
   }
   $('progress').style.width = (live.length ? live.filter(t => t.status === 'done').length / live.length * 100 : 0) + '%';
@@ -153,10 +192,13 @@ function card(t) {
   const info = el('div', '', 'row');
   if (t.label === 'high') info.append(el('span', 'Urgent', 'tag high'));
   if (t.due) info.append(el('span', 'Due ' + t.due.split('-').reverse().join('/'), 'tag' + (t.status !== 'done' && t.due < new Date().toLocaleDateString('sv') ? ' late' : '')));
-  info.append(el('small', t.who ? t.by + ' → ' + t.who : t.by));
+  const name = t.by || 'Anonymous', avatar = el('b', name[0].toUpperCase(), 'avatar');
+  avatar.style.background = `hsl(${[...name].reduce((n, ch) => n + ch.charCodeAt(0) * 37, 0) % 360} 60% 48%)`;
+  info.append(avatar, el('small', t.who ? name + ' → ' + t.who : name));
   const row = el('div', '', 'row');
   const btn = (text, fn, cls = 'quiet') => { const b = el('button', text, cls); b.onclick = () => fn(b); row.append(b); };
-  btn('💬 ' + (t.comments || []).length, () => { opened.has(t.id) ? opened.delete(t.id) : opened.add(t.id); render(); });
+  btn('💬 ' + (t.comments || []).length, () => { opened.has(t.id) ? opened.delete(t.id) : opened.add(t.id); render();
+    if (!calm) document.querySelectorAll(`article[data-id="${t.id}"] .note, article[data-id="${t.id}"] .say`).forEach((n, i) => n.animate([{opacity:0, transform:'translateX(-16px)'}, {opacity:1, transform:'none'}], {duration:250, delay:i * 50, fill:'backwards'})); });
   if (mine) { btn('Edit', () => openForm(t)); btn('Delete', () => remove(t.id, c)); }
   if (movable) {
     const next = {todo:['doing', 'Start'], doing:['done', '✓ Done'], done:['todo', 'Reopen']}[t.status] || ['doing', 'Start'];
@@ -209,12 +251,12 @@ function move(id, status) {
   mutate({type:'save', task:{id, status}});
 }
 
-function burst(c) {
+function burst(c, red) {
   if (calm || !c) return;
   const r = c.getBoundingClientRect();
   for (let i = 0; i < 50; i++) {
     const p = el('i', '', 'bit'), a = Math.random() * 6.28, d = 50 + Math.random() * 150;
-    p.style.cssText = `left:${r.x + r.width/2}px;top:${r.y + r.height/2}px;background:hsl(${Math.random()*360} 90% 60%)`;
+    p.style.cssText = `left:${r.x + r.width/2}px;top:${r.y + r.height/2}px;background:hsl(${red ? 0 : Math.random()*360} 90% 60%)`;
     document.body.append(p);
     p.animate([{transform:'none'}, {transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d + 120}px) rotate(600deg)`, opacity:0}], {duration:900 + Math.random()*500, easing:'ease-out', fill:'forwards'}).onfinish = () => p.remove();
   }
@@ -244,8 +286,9 @@ $('learn').onclick = () => { showWord(); $('study').showModal(); };
 $('shut').onclick = () => $('study').close();
 $('level').onchange = () => { wordNo = 0; showWord(); };
 $('flip').onclick = () => $('flip').classList.toggle('on');
-$('again').onclick = () => { wordNo++; showWord(); };
-$('know').onclick = () => { if (word) { known.push(word[0]); keep('known', JSON.stringify(known)); showWord(); } };
+const slide = () => { if (!calm) $('flip').animate([{opacity:0, transform:'translateX(40px)'}, {opacity:1, transform:'none'}], 250); };
+$('again').onclick = () => { wordNo++; showWord(); slide(); };
+$('know').onclick = () => { if (word) { known.push(word[0]); keep('known', JSON.stringify(known)); showWord(); slide(); burst($('flip')); } };
 $('reset').onclick = () => {
   const level = HSK[$('level').value].split(';').map(w => w.split('|')[0]);
   known = known.filter(w => !level.includes(w)); keep('known', JSON.stringify(known)); wordNo = 0; showWord();
@@ -267,7 +310,8 @@ function toast(text, undo) {
 
 // Xoá có 5 giây để hoàn tác, mỗi task hẹn giờ riêng
 async function remove(id, c) {
-  if (!calm) await c.animate([{opacity:1}, {opacity:0, transform:'scale(.95)'}], 160).finished;
+  burst(c, true);
+  if (!calm) await c.animate([{transform:'none'}, {transform:'translateX(-10px) rotate(-3deg)'}, {transform:'translateX(10px) rotate(3deg)'}, {opacity:0, transform:'scale(.3) rotate(15deg)'}], 380).finished;
   gone.add(id); render();
   const timer = setTimeout(() => {
     tasks = tasks.filter(x => x.id !== id); gone.delete(id); // gửi lỗi thì lần tải sau task hiện lại
@@ -322,36 +366,60 @@ for (const [key, name] of Object.entries(COLS)) {
   s.ondrop = e => { e.preventDefault(); s.classList.remove('over'); const id = dragId; dragId = ''; move(id, key); };
 }
 
+const IDLE = 5 * 60000;
+let session = {};
+try { session = JSON.parse(read('session')) || {}; } catch (e) {}
+const remember = () => { session = {pin, t:Date.now()}; keep('session', JSON.stringify(session)); };
+const expired = () => !(Date.now() - session.t < IDLE);
 function lock() {
+  session = {}; keep('session', '');
   unlocked = false; tasks = []; render();
   $('me').value = me; $('pin').value = '';
   if (!$('gate').open) $('gate').showModal();
 }
 $('gate').oncancel = e => e.preventDefault();
 $('gate').onclose = () => { if (!unlocked) lock(); };
-$('unlock').onsubmit = async e => {
-  e.preventDefault();
-  const name = $('me').value.trim();
-  if (!name) return;
-  pin = $('pin').value; $('pinMsg').textContent = 'Checking…';
+async function unlock(name, code) {
+  pin = code; $('pinMsg').textContent = 'Checking…';
   try {
     const data = await call('getTasks');
     me = name; keep('me', me); keep('uid', uid);
     myKey = await call('logVisit', {id:uid, name:me});
     tasks = data; unlocked = true; $('pinMsg').textContent = '';
     $('user').textContent = '👤 ' + me;
-    $('gate').close(); render(); $('state').textContent = 'Synced';
+    remember(); $('gate').close(); render(); $('state').textContent = 'Synced';
   } catch (err) {
     const m = String(err.message);
     $('pinMsg').textContent = m.includes('PIN_LOCKED') ? 'Too many wrong tries. Wait 5 minutes.'
       : m.includes('PIN_WRONG') ? 'Wrong PIN.' : 'Cannot connect. Check the link.';
+    $('pin').value = '';
+    if (!calm) { $('gate').classList.remove('shake'); void $('gate').offsetWidth; $('gate').classList.add('shake'); }
   }
+}
+$('unlock').onsubmit = e => {
+  e.preventDefault();
+  const name = $('me').value.trim();
+  if (name) unlock(name, $('pin').value);
 };
+// Có thao tác thì gia hạn phiên, bỏ không quá 5 phút thì khoá
+for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => {
+  if (unlocked) expired() ? lock() : remember();
+}, true);
+setInterval(() => { if (unlocked && expired()) lock(); }, 10000);
+addEventListener('pointerdown', e => {
+  const b = e.target.closest('button:not(#flip)');
+  if (!b || calm) return;
+  const r = b.getBoundingClientRect(), w = el('span', '', 'ripple');
+  w.style.cssText = `left:${e.clientX - r.x}px;top:${e.clientY - r.y}px`;
+  b.append(w); setTimeout(() => w.remove(), 500);
+});
 $('add').onclick = () => openForm();
 $('cancel').onclick = () => $('box').close();
 $('people').onchange = () => { picked = $('people').value; render(); };
 $('user').onclick = lock;
+const saved = expired() ? null : session.pin;
 lock();
+if (saved && me) unlock(me, saved);
 setInterval(load, 8000);
 </script>
 </body>
