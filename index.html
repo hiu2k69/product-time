@@ -45,6 +45,18 @@ summary{cursor:pointer;color:var(--mute)}details>label{display:block;margin-top:
 .chips label:has(:focus-visible){outline:2px solid var(--brand);outline-offset:2px}
 #toast{position:fixed;left:50%;bottom:16px;translate:-50%;display:flex;gap:12px;align-items:center;white-space:nowrap;padding:10px 16px;border-radius:12px;background:var(--ink);color:var(--bg)}
 #toast[hidden]{display:none}#toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline}
+button{transition:transform .15s,border-color .2s}button:hover{transform:translateY(-2px)}button:active{transform:scale(.94)}
+article{transition:transform .2s,box-shadow .2s}article:hover{transform:translateY(-3px);box-shadow:0 10px 24px #10183026}
+section{animation:in .5s backwards}section:nth-child(2){animation-delay:.1s}section:nth-child(3){animation-delay:.2s}
+#toast:not([hidden]){animation:in .25s}
+.bit{position:fixed;width:8px;height:11px;pointer-events:none;z-index:9}
+#flip{height:190px;perspective:800px;background:none;border:0;padding:0;width:100%}
+#flip:hover{transform:none}
+#inner{display:block;position:relative;height:100%;transition:transform .5s;transform-style:preserve-3d}
+#flip.on #inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;background:var(--col);border-radius:14px;backface-visibility:hidden}
+.back{transform:rotateY(180deg)}#hanzi{font-size:44px}
+#study .row{margin-top:10px;justify-content:space-between}
 @keyframes in{from{opacity:0;transform:translateY(12px)}}
 @media (max-width:760px){main{grid-template-columns:1fr}dialog{margin-bottom:12px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -56,6 +68,7 @@ summary{cursor:pointer;color:var(--mute)}details>label{display:block;margin-top:
   <span id="state" role="status"></span>
   <select id="people" aria-label="View tasks of"></select>
   <button id="user" title="Change name or lock"></button>
+  <button id="learn">📚 HSK</button>
   <button id="add" class="primary">+ New task</button>
   <div class="bar"><i id="progress"></i></div>
 </header>
@@ -67,6 +80,12 @@ summary{cursor:pointer;color:var(--mute)}details>label{display:block;margin-top:
   <small id="pinMsg" role="alert"></small>
   <button class="primary">Unlock</button>
 </form></dialog>
+<dialog id="study" aria-label="HSK vocabulary">
+  <div class="row"><select id="level" aria-label="HSK level"><option value="3">HSK 3</option><option value="4">HSK 4</option><option value="5">HSK 5</option><option value="6">HSK 6</option></select><small id="count"></small></div>
+  <div class="row"><button id="flip"><span id="inner"><span class="face"><b id="hanzi" lang="zh-CN"></b><small>Tap to see the meaning</small></span><span class="face back"><b id="pinyin"></b><span id="meaning" lang="vi"></span></span></span></button></div>
+  <div class="row"><button id="say">🔊 Listen</button><button id="again">Review again</button><button id="know" class="primary">I know it</button></div>
+  <div class="row"><button class="quiet" id="reset">Start over</button><button class="quiet" id="shut">Close</button></div>
+</dialog>
 <dialog id="box"><form id="f">
   <textarea name="title" rows="3" maxlength="500" required placeholder="What needs to be done?" aria-label="Task"></textarea>
   <div class="chips"><label><input type="radio" name="label" value="low">Low</label><label><input type="radio" name="label" value="normal" checked>Normal</label><label><input type="radio" name="label" value="high">Urgent</label></div>
@@ -119,6 +138,7 @@ function render() {
   if (focus) document.querySelector(`input[data-task="${focus}"]`)?.focus();
   if (!calm) document.querySelectorAll('article').forEach(c => {
     const a = before[c.dataset.id], b = c.getBoundingClientRect();
+    if (!a) c.animate([{opacity:0, transform:'translateY(-18px) scale(.92)'}, {opacity:1, transform:'none'}], {duration:350, easing:'cubic-bezier(.2,1.5,.4,1)', fill:'backwards'});
     if (a && (a.x !== b.x || a.y !== b.y)) c.animate([{transform:`translate(${a.x-b.x}px,${a.y-b.y}px)`}, {transform:'none'}], {duration:220, easing:'ease-out'});
   });
 }
@@ -185,8 +205,56 @@ function move(id, status) {
   const t = tasks.find(x => x.id === id);
   if (!t || t.status === status) return;
   t.status = status; render();
+  if (status === 'done') burst(document.querySelector(`article[data-id="${id}"]`));
   mutate({type:'save', task:{id, status}});
 }
+
+function burst(c) {
+  if (calm || !c) return;
+  const r = c.getBoundingClientRect();
+  for (let i = 0; i < 50; i++) {
+    const p = el('i', '', 'bit'), a = Math.random() * 6.28, d = 50 + Math.random() * 150;
+    p.style.cssText = `left:${r.x + r.width/2}px;top:${r.y + r.height/2}px;background:hsl(${Math.random()*360} 90% 60%)`;
+    document.body.append(p);
+    p.animate([{transform:'none'}, {transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d + 120}px) rotate(600deg)`, opacity:0}], {duration:900 + Math.random()*500, easing:'ease-out', fill:'forwards'}).onfinish = () => p.remove();
+  }
+}
+
+// Từ vựng: chữ Hán|pinyin|nghĩa, muốn thêm từ thì viết tiếp sau dấu ;
+const HSK = {
+  3: '环境|huánjìng|môi trường;习惯|xíguàn|thói quen;决定|juédìng|quyết định;解决|jiějué|giải quyết;影响|yǐngxiǎng|ảnh hưởng;复习|fùxí|ôn tập;帮助|bāngzhù|giúp đỡ;锻炼|duànliàn|rèn luyện;机会|jīhuì|cơ hội;认真|rènzhēn|nghiêm túc;完成|wánchéng|hoàn thành;重要|zhòngyào|quan trọng',
+  4: '坚持|jiānchí|kiên trì;经验|jīngyàn|kinh nghiệm;计划|jìhuà|kế hoạch;积累|jīlěi|tích luỹ;效果|xiàoguǒ|hiệu quả;提醒|tíxǐng|nhắc nhở;成功|chénggōng|thành công;鼓励|gǔlì|khuyến khích;安排|ānpái|sắp xếp;态度|tàidu|thái độ;责任|zérèn|trách nhiệm;竞争|jìngzhēng|cạnh tranh',
+  5: '效率|xiàolǜ|hiệu suất;克服|kèfú|khắc phục;把握|bǎwò|nắm bắt;保持|bǎochí|duy trì;承担|chéngdān|đảm nhận;落后|luòhòu|tụt hậu;目标|mùbiāo|mục tiêu;掌握|zhǎngwò|nắm vững;促进|cùjìn|thúc đẩy;灵活|línghuó|linh hoạt;合作|hézuò|hợp tác;总结|zǒngjié|tổng kết',
+  6: '拖延|tuōyán|trì hoãn;督促|dūcù|đôn đốc;锲而不舍|qiè ér bù shě|bền bỉ không bỏ cuộc;循序渐进|xúnxù jiànjìn|tiến từng bước;精益求精|jīng yì qiú jīng|đã tốt còn muốn tốt hơn;一丝不苟|yì sī bù gǒu|cẩn thận tỉ mỉ;坚韧|jiānrèn|kiên cường;斟酌|zhēnzhuó|cân nhắc;契机|qìjī|thời cơ;兢兢业业|jīngjīng yèyè|cần mẫn, tận tuỵ;孜孜不倦|zīzī bú juàn|miệt mài không mỏi;举一反三|jǔ yī fǎn sān|học một biết mười'
+};
+let known = [];
+try { known = JSON.parse(read('known')) || []; } catch (e) {}
+let wordNo = 0, word;
+function showWord() {
+  const all = HSK[$('level').value].split(';').map(w => w.split('|'));
+  const left = all.filter(w => !known.includes(w[0]));
+  word = left.length ? left[wordNo % left.length] : null;
+  $('flip').classList.remove('on');
+  $('hanzi').textContent = word ? word[0] : '🎉';
+  $('pinyin').textContent = word ? word[1] : '';
+  $('meaning').textContent = word ? word[2] : 'Level completed';
+  $('count').textContent = 'Learned ' + (all.length - left.length) + '/' + all.length;
+}
+$('learn').onclick = () => { showWord(); $('study').showModal(); };
+$('shut').onclick = () => $('study').close();
+$('level').onchange = () => { wordNo = 0; showWord(); };
+$('flip').onclick = () => $('flip').classList.toggle('on');
+$('again').onclick = () => { wordNo++; showWord(); };
+$('know').onclick = () => { if (word) { known.push(word[0]); keep('known', JSON.stringify(known)); showWord(); } };
+$('reset').onclick = () => {
+  const level = HSK[$('level').value].split(';').map(w => w.split('|')[0]);
+  known = known.filter(w => !level.includes(w)); keep('known', JSON.stringify(known)); wordNo = 0; showWord();
+};
+$('say').onclick = () => {
+  if (!word || !window.speechSynthesis) return;
+  const u = new SpeechSynthesisUtterance(word[0]); u.lang = 'zh-CN';
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+};
 
 let toastTimer;
 function toast(text, undo) {
