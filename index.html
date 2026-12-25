@@ -74,8 +74,14 @@ dialog form{display:flex;flex-direction:column;gap:12px}
   <button class="add">Save</button>
   <button type="button" id="cancel">Cancel</button>
 </form></dialog>
+<dialog id="gate"><form id="unlock">
+  <label for="pin">Enter the 4-digit PIN</label>
+  <input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required>
+  <small id="pinMsg" role="alert"></small>
+  <button class="add">Unlock</button>
+</form></dialog>
 <script>
-const API_URL = 'https://script.google.com/macros/s/AKfycbxgajD_763ZnNQKnSl6u-l65BipllCyZWf-nSlmLjiqsBbp8qchHYQwkqe6v5mpJqbLMQ/exec'; // không cần nếu mở bằng link Apps Script
+const API_URL = 'https://script.google.com/macros/s/AKfycby15Yxu13Ly6Two0QUlqzUwZG29-J01MMrOqv7od5IQkNmiXwgURYQPURGDbecN1qYZEw/exec'; // không cần nếu mở bằng link Apps Script
 const inScript = typeof google !== 'undefined' && !!google.script;
 const COLS = {todo:'To do', doing:'In progress', done:'Done'};
 const $ = id => document.getElementById(id);
@@ -86,11 +92,12 @@ const read = k => { try { return localStorage.getItem(k) || ''; } catch (e) { re
 const keep = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 let me = read('me'), uid = read('uid') || Date.now().toString(36) + Math.random().toString(36).slice(2,9);
 const drafts = {};
+let pin = '', unlocked = false;
 let tasks = [], myKey = '', picked = '', editing = null, busy = 0;
 
 function call(fn, arg) {
-  if (inScript) return new Promise((ok, fail) => google.script.run.withSuccessHandler(ok).withFailureHandler(fail)[fn](arg));
-  return fetch(API_URL, {method:'POST', body:JSON.stringify({fn, arg})})
+  if (inScript) return new Promise((ok, fail) => google.script.run.withSuccessHandler(ok).withFailureHandler(fail).api({pin, fn, arg}));
+  return fetch(API_URL, {method:'POST', body:JSON.stringify({pin, fn, arg})})
     .then(r => r.json())
     .then(j => { if (j.error) throw new Error(j.error); return j.ok; });
 }
@@ -168,13 +175,16 @@ async function send(op) {
 }
 
 async function load() {
-  if (busy || document.hidden) return;
+  if (!unlocked || busy || document.hidden) return;
   try {
     const data = await call('getTasks');
     if (busy || (document.activeElement.dataset.task && document.activeElement.value)) return; // đang gõ thì chưa vẽ lại
     if (JSON.stringify(data) !== JSON.stringify(tasks)) { tasks = data; render(); }
     $('state').textContent = 'Synced';
-  } catch (e) { $('state').textContent = 'Cannot connect. Check the link.'; }
+  } catch (e) {
+    if (String(e.message).includes('PIN_')) lock(); // mã đã đổi: hỏi lại
+    else $('state').textContent = 'Cannot connect. Check the link.';
+  }
 }
 
 function openForm(t) {
@@ -204,7 +214,27 @@ async function signIn() {
   catch (e) { setTimeout(signIn, 5000); }
 }
 
-render(); signIn(); load();
+function lock() {
+  unlocked = false; tasks = []; render();
+  if (!$('gate').open) $('gate').showModal();
+}
+$('gate').oncancel = e => e.preventDefault();
+$('gate').onclose = () => { if (!unlocked) lock(); };
+$('unlock').onsubmit = async e => {
+  e.preventDefault();
+  pin = $('pin').value; $('pinMsg').textContent = 'Checking…';
+  try {
+    tasks = await call('getTasks');
+    unlocked = true; $('pin').value = ''; $('pinMsg').textContent = '';
+    $('gate').close(); render(); $('state').textContent = 'Synced'; signIn();
+  } catch (err) {
+    const m = String(err.message);
+    $('pin').value = '';
+    $('pinMsg').textContent = m.includes('PIN_LOCKED') ? 'Too many wrong tries. Wait 5 minutes.'
+      : m.includes('PIN_WRONG') ? 'Wrong PIN.' : 'Cannot connect. Check the link.';
+  }
+};
+lock();
 setInterval(load, 8000);
 </script>
 </body>
