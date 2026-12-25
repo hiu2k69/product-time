@@ -6,98 +6,75 @@
 <title>S &amp; S Task</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap');
-:root{color-scheme:light;--bg:#f3f5fb;--col:#e9ecf5;--card:#fff;--ink:#161b33;--mute:#656d89;--line:#dde1ee;--brand:#4f46e5}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1220;--col:#171b2e;--card:#212640;--ink:#eef0fa;--mute:#9da5c4;--line:#313757;--brand:#7c74ff}}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:14px/1.5 'Be Vietnam Pro',system-ui,sans-serif}
-header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;max-width:1180px;margin:auto;padding:20px 16px 12px}
-h1{margin:0 auto 0 0;font-size:22px}
-input,select,textarea,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
-button{cursor:pointer;font-weight:500}button:hover{border-color:var(--brand)}
-:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+:root{color-scheme:light;--bg:#f6f5fc;--col:#eeecf8;--card:#fff;--ink:#1d1b36;--mute:#716e8f;--line:#e6e3f4;--brand:#6355e8;--spring:cubic-bezier(.2,1.3,.4,1)}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111022;--col:#1a1930;--card:#242241;--ink:#efeefc;--mute:#a5a2c6;--line:#353257;--brand:#8b7dff}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:14px/1.55 'Be Vietnam Pro',system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;width:min(1180px,100% - 24px);margin:14px auto 0;padding:22px 22px 18px;border-radius:26px;color:#fff;background:linear-gradient(120deg,#4f46e5,#8b5cf6 45%,#db2777 80%,#4f46e5);background-size:250%;animation:flow 14s ease-in-out infinite alternate;box-shadow:0 18px 40px -18px #6d4ae0}
+h1{margin:0 auto 0 0;font-size:28px;letter-spacing:-.03em}
+input,select,textarea,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 14px}
+button{position:relative;overflow:hidden;cursor:pointer;font-weight:600;transition:transform .25s var(--spring),box-shadow .25s,background-color .2s}
+button:hover{transform:translateY(-2px);box-shadow:0 6px 14px #31276b22}button:active{transform:scale(.94)}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+header select,header button{border:0;background:#ffffff2b;color:#fff}header option{color:#1d1b36}
+header .primary{background:#fff;color:#4f46e5}
 .primary{background:var(--brand);border-color:var(--brand);color:#fff}
-.quiet{background:none;border-color:transparent;color:var(--mute);padding:4px 8px;font-size:12px}
-#state,small{color:var(--mute);font-size:12px}
-.bar{width:100%;height:4px;border-radius:4px;background:var(--col)}.bar i{display:block;height:100%;width:0;border-radius:4px;background:var(--brand);transition:width .4s}
-main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:1180px;margin:auto;padding:8px 16px 90px;align-items:start}
-section{background:var(--col);border-radius:16px;padding:10px;border:2px solid transparent}
-section.over{border-color:var(--brand)}
-h2{display:flex;justify-content:space-between;margin:4px 6px 10px;font-size:14px}h2 span{color:var(--mute)}
-.list{display:flex;flex-direction:column;gap:8px;min-height:80px}
-.list:empty::after{content:'Nothing here yet';margin:auto;color:var(--mute)}
-article{background:var(--card);border-radius:12px;padding:12px;box-shadow:0 1px 2px #10183014}
-article[draggable=true]{cursor:grab}
-article p{margin:0 0 8px;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
+small{color:var(--mute);font-size:12px}#state{color:#ffffffd9}
+.bar{width:100%;height:8px;margin-top:6px;border-radius:9px;background:#ffffff33;overflow:hidden}.bar i{display:block;height:100%;width:0;border-radius:9px;background:#fff;transition:width .8s var(--spring)}
+main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;width:min(1180px,100% - 24px);margin:18px auto 100px;align-items:start}
+section{--tone:#6355e8;padding:12px;border-radius:24px;background:var(--col);border:2px solid transparent;transition:border-color .2s,background-color .2s;animation:in .6s var(--spring) backwards}
+section:nth-child(2){--tone:#ea8a0b;animation-delay:.08s}section:nth-child(3){--tone:#0fa877;animation-delay:.16s}
+section.over{border-color:var(--tone);background:color-mix(in srgb,var(--tone) 14%,var(--col))}
+h2{display:flex;align-items:center;gap:8px;margin:4px 6px 12px;font-size:15px}
+h2::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--tone);box-shadow:0 0 0 4px color-mix(in srgb,var(--tone) 22%,transparent)}
+h2 span{display:inline-block;margin-left:auto;min-width:28px;text-align:center;border-radius:20px;background:var(--card);color:var(--tone)}
+.list{display:flex;flex-direction:column;gap:10px;min-height:120px}
+.list:empty::after{content:'Drag a card here';margin:auto;width:100%;padding:36px 8px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:18px}
+article{padding:16px;border-radius:18px;background:var(--card);box-shadow:0 2px 4px #31276b0d,0 10px 24px -14px #31276b40;transition:transform .25s var(--spring),box-shadow .25s,opacity .2s}
+article:hover{transform:translateY(-3px);box-shadow:0 18px 34px -16px #31276b66}
+article[draggable]{cursor:grab}
+article.movable{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+article.movable input{user-select:text;-webkit-user-select:text}
+article.source{opacity:.25}
+article.ghost{position:fixed;left:0;top:0;z-index:20;margin:0;pointer-events:none;transition:none;cursor:grabbing;box-shadow:0 30px 60px -12px #31276b80}
+article p{margin:0 0 10px;font-size:15px;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
 .done p{text-decoration:line-through;color:var(--mute)}
-.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.row .end{margin-left:auto}
-.tag{padding:1px 8px;border-radius:20px;background:var(--col);font-size:12px}
-.tag.high,.tag.late{background:#dc26261f;color:#dc2626;font-weight:600}
-.note{background:var(--col);border-radius:8px;padding:6px 10px;margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}
-.say{display:flex;gap:6px;margin-top:8px}.say input{flex:1;min-width:0}
-dialog{width:min(420px,calc(100vw - 24px));border:0;border-radius:18px;padding:20px;background:var(--card);color:var(--ink);box-shadow:0 24px 70px #0005}
-dialog::backdrop{background:#0b0e1c80}
-dialog form{display:flex;flex-direction:column;gap:10px}
-summary{cursor:pointer;color:var(--mute)}details>label{display:block;margin-top:10px}details input{display:block;width:100%}
-.chips{display:flex;gap:8px}.chips label{flex:1;text-align:center;border:1px solid var(--line);border-radius:10px;padding:6px;cursor:pointer}
-.chips input{position:absolute;opacity:0}.chips label:has(:checked){border-color:var(--brand);background:var(--brand);color:#fff}
-.chips label:has(:focus-visible){outline:2px solid var(--brand);outline-offset:2px}
-#toast{position:fixed;left:50%;bottom:16px;translate:-50%;display:flex;gap:12px;align-items:center;white-space:nowrap;padding:10px 16px;border-radius:12px;background:var(--ink);color:var(--bg)}
-#toast[hidden]{display:none}#toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline}
-button{transition:transform .15s,border-color .2s}button:hover{transform:translateY(-2px)}button:active{transform:scale(.94)}
-article{transition:transform .2s,box-shadow .2s}article:hover{transform:translateY(-3px);box-shadow:0 10px 24px #10183026}
-section{animation:in .5s backwards}section:nth-child(2){animation-delay:.1s}section:nth-child(3){animation-delay:.2s}
-#toast:not([hidden]){animation:in .25s}
-.bit{position:fixed;width:8px;height:11px;pointer-events:none;z-index:9}
-#flip{height:190px;perspective:800px;background:none;border:0;padding:0;width:100%}
-#flip:hover{transform:none}
-#inner{display:block;position:relative;height:100%;transition:transform .5s;transform-style:preserve-3d}
-#flip.on #inner{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;background:var(--col);border-radius:14px;backface-visibility:hidden}
-.back{transform:rotateY(180deg)}#hanzi{font-size:44px}
-#study .row{margin-top:10px;justify-content:space-between}
-header{animation:down .5s}
-h1{background:linear-gradient(90deg,var(--brand),#ec4899,#22c58b,var(--brand));background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 6s linear infinite}
-.bar{overflow:hidden}.bar i{background:linear-gradient(90deg,var(--brand),#22c58b,var(--brand));background-size:200%;animation:flow 3s linear infinite}
-button:not(#flip){position:relative;overflow:hidden}
-@media (max-width:760px){button#add{position:fixed}}
-.ripple{position:absolute;width:16px;height:16px;margin:-8px;border-radius:50%;background:currentColor;opacity:.35;pointer-events:none;animation:ripple .5s forwards}
-section{transition:transform .2s,border-color .2s}section.over{transform:scale(1.02)}
-h2 span{display:inline-block}
-.tag.late{animation:pulse 1.4s infinite}
-dialog[open]{animation:pop .35s cubic-bezier(.2,1.5,.4,1)}
-#gate.shake{animation:shake .4s}
-@keyframes down{from{opacity:0;transform:translateY(-30px)}}
-@keyframes flow{to{background-position:-300% 0}}
-@keyframes ripple{to{transform:scale(10);opacity:0}}
-@keyframes pulse{50%{opacity:.5}}
-@keyframes pop{from{opacity:0;transform:translateY(30px) scale(.85)}}
-@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
-@keyframes in{from{opacity:0;transform:translateY(12px)}}
-@media (max-width:760px){main{grid-template-columns:1fr}dialog{margin-bottom:12px}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-/* Giao diện mới */
-body{background:radial-gradient(60vw 50vh at 0 0,#6366f12b,transparent),radial-gradient(55vw 50vh at 100% 0,#ec489924,transparent),radial-gradient(60vw 55vh at 50% 100%,#10b98122,transparent),var(--bg);background-attachment:fixed}
-header{margin-top:16px;width:min(1180px,100% - 24px);padding:16px 18px;border-radius:22px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 80%,transparent);backdrop-filter:blur(14px);box-shadow:0 10px 40px #31276b14}
-h1{font-size:26px;letter-spacing:-.03em}
-input,select,textarea,button{border-radius:12px}
-.primary{background:linear-gradient(135deg,var(--brand),#a855f7);border:0;box-shadow:0 6px 18px #6366f155}
-main{gap:18px;padding-top:18px}
-section{--tone:#6366f1;border-radius:22px;padding:12px;background:color-mix(in srgb,var(--tone) 9%,var(--card));box-shadow:inset 0 4px 0 var(--tone)}
-section:nth-child(2){--tone:#f59e0b}section:nth-child(3){--tone:#10b981}
-h2{align-items:center;font-size:15px;margin-top:8px}
-h2 span{min-width:28px;text-align:center;border-radius:20px;background:var(--tone);color:#fff}
-article{border-radius:16px;padding:15px;border:1px solid var(--line);box-shadow:0 4px 14px #31276b12}
-article:hover{border-color:var(--tone);box-shadow:0 14px 32px #31276b24}
-article p{font-size:15px}
-.done{opacity:.75}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.row .end{margin-left:auto;background:var(--tone,var(--brand));border:0;color:#fff;padding:6px 14px;border-radius:20px}
+.quiet{background:var(--col);border:0;color:var(--mute);padding:6px 11px;font-size:12px;border-radius:20px}
+.quiet.danger{background:#e11d4817;color:#e11d48}
+.tag{padding:2px 10px;border-radius:20px;background:var(--col);font-size:12px}
+.tag.high,.tag.late{background:#e11d4817;color:#e11d48;font-weight:600}.tag.late{animation:pulse 1.6s infinite}
 .avatar{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#fff;font-size:12px}
-.row .end{background:var(--tone);border:0;color:#fff;padding:6px 14px}
-.list:empty::after{content:'✨ Nothing here yet';width:100%;padding:28px 8px;text-align:center;border:2px dashed var(--line);border-radius:16px}
-dialog{border:1px solid var(--line);border-radius:24px;padding:24px}
-dialog::backdrop{background:#0b0e1c8c;backdrop-filter:blur(8px)}
-.face{background:linear-gradient(135deg,#6366f126,#ec489926)}
-@media (max-width:760px){header{margin-top:8px}#add{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;padding:13px 20px;border-radius:30px}}
+.note{margin-top:8px;padding:8px 12px;border-radius:4px 16px 16px 16px;background:var(--col);white-space:pre-wrap;overflow-wrap:anywhere}
+.say{display:flex;gap:6px;margin-top:8px}.say input{flex:1;min-width:0}
+dialog{width:min(420px,calc(100vw - 24px));border:1px solid var(--line);border-radius:28px;padding:24px;background:var(--card);color:var(--ink);box-shadow:0 30px 80px #0006}
+dialog::backdrop{background:#17132f8c;backdrop-filter:blur(8px)}
+dialog[open]{animation:pop .4s var(--spring)}
+#gate.shake{animation:shake .4s}
+dialog form{display:flex;flex-direction:column;gap:12px}
+summary{cursor:pointer;color:var(--mute)}details>label{display:block;margin-top:10px}details input{display:block;width:100%}
+.chips{display:flex;gap:8px}.chips label{flex:1;text-align:center;border:1px solid var(--line);border-radius:14px;padding:8px;cursor:pointer;transition:background-color .2s}
+.chips input{position:absolute;opacity:0}.chips label:has(:checked){border-color:var(--brand);background:var(--brand);color:#fff}
+.chips label:has(:focus-visible){outline:3px solid var(--brand)}
+#toast{position:fixed;left:50%;bottom:20px;translate:-50%;z-index:30;display:flex;gap:12px;align-items:center;white-space:nowrap;padding:12px 20px;border-radius:30px;background:var(--ink);color:var(--bg);animation:in .3s var(--spring)}
+#toast[hidden]{display:none}#toast button{background:none;border:0;padding:0;color:inherit;text-decoration:underline}
+.ripple{position:absolute;width:16px;height:16px;margin:-8px;border-radius:50%;background:currentColor;opacity:.35;pointer-events:none;animation:ripple .5s forwards}
+.bit{position:fixed;width:8px;height:11px;pointer-events:none;z-index:25}
+#flip{height:200px;width:100%;perspective:800px;background:none;border:0;padding:0;overflow:visible;box-shadow:none}
+#inner{display:block;position:relative;height:100%;transition:transform .6s var(--spring);transform-style:preserve-3d}
+#flip.on #inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;border-radius:20px;background:var(--col);backface-visibility:hidden}
+.back{transform:rotateY(180deg)}#hanzi{font-size:46px}
+#study .row{justify-content:space-between}
+@keyframes in{from{opacity:0;transform:translateY(20px)}}
+@keyframes flow{to{background-position:100% 0}}
+@keyframes pop{from{opacity:0;transform:translateY(30px) scale(.9)}}
+@keyframes ripple{to{transform:scale(10);opacity:0}}
+@keyframes pulse{50%{opacity:.55}}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+@media (max-width:760px){main{grid-template-columns:1fr}header{padding:18px 16px}button#add{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;padding:14px 22px;border-radius:30px;background:var(--brand);color:#fff;box-shadow:0 10px 24px #4f46e570}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -135,7 +112,7 @@ dialog::backdrop{background:#0b0e1c8c;backdrop-filter:blur(8px)}
   <button type="button" class="quiet" id="cancel">Cancel</button>
 </form></dialog>
 <script>
-const API_URL = 'https://script.google.com/macros/s/AKfycby15Yxu13Ly6Two0QUlqzUwZG29-J01MMrOqv7od5IQkNmiXwgURYQPURGDbecN1qYZEw/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbzlIMZpBYko3APakKLS9dzL4GZRA3CuYdk3xLWjKUNabtotU8Dp39ROQq_1hjkWT5HJ/exec';
 const inScript = typeof google !== 'undefined' && !!google.script;
 const COLS = {todo:'To do', doing:'In progress', done:'Done'};
 const $ = id => document.getElementById(id);
@@ -183,12 +160,11 @@ function render() {
 }
 
 function card(t) {
-  const mine = t.key ? t.key === myKey : plain(t.by) === plain(me);
+  const mine = (!!t.key && t.key === myKey) || plain(t.by) === plain(me);
   const movable = mine || (!!t.who && plain(t.who) === plain(me));
   const c = el('article', '', t.status === 'done' ? 'done' : '');
-  c.dataset.id = t.id; c.draggable = movable;
-  c.ondragstart = e => { dragId = t.id; e.dataTransfer.setData('text', t.id); };
-  c.ondragend = () => dragId = '';
+  c.dataset.id = t.id;
+  if (movable) { c.classList.add('movable'); c.onpointerdown = e => startDrag(e, c, t.id); }
   const info = el('div', '', 'row');
   if (t.label === 'high') info.append(el('span', 'Urgent', 'tag high'));
   if (t.due) info.append(el('span', 'Due ' + t.due.split('-').reverse().join('/'), 'tag' + (t.status !== 'done' && t.due < new Date().toLocaleDateString('sv') ? ' late' : '')));
@@ -199,7 +175,7 @@ function card(t) {
   const btn = (text, fn, cls = 'quiet') => { const b = el('button', text, cls); b.onclick = () => fn(b); row.append(b); };
   btn('💬 ' + (t.comments || []).length, () => { opened.has(t.id) ? opened.delete(t.id) : opened.add(t.id); render();
     if (!calm) document.querySelectorAll(`article[data-id="${t.id}"] .note, article[data-id="${t.id}"] .say`).forEach((n, i) => n.animate([{opacity:0, transform:'translateX(-16px)'}, {opacity:1, transform:'none'}], {duration:250, delay:i * 50, fill:'backwards'})); });
-  if (mine) { btn('Edit', () => openForm(t)); btn('Delete', () => remove(t.id, c)); }
+  if (mine) { btn('✏️ Edit', () => openForm(t)); btn('🗑️ Delete', () => remove(t.id, c), 'quiet danger'); }
   if (movable) {
     const next = {todo:['doing', 'Start'], doing:['done', '✓ Done'], done:['todo', 'Reopen']}[t.status] || ['doing', 'Start'];
     btn(next[1], () => move(t.id, next[0]), 'end');
@@ -361,9 +337,7 @@ $('f').elements.title.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey &&
 for (const [key, name] of Object.entries(COLS)) {
   const s = el('section'), h = el('h2', name), n = el('span'), list = el('div', '', 'list');
   n.id = 'n-' + key; list.id = key; h.append(n); s.append(h, list); $('board').append(s);
-  s.ondragover = e => { e.preventDefault(); s.classList.add('over'); };
-  s.ondragleave = e => { if (!s.contains(e.relatedTarget)) s.classList.remove('over'); };
-  s.ondrop = e => { e.preventDefault(); s.classList.remove('over'); const id = dragId; dragId = ''; move(id, key); };
+  s.dataset.status = key;
 }
 
 const IDLE = 5 * 60000;
@@ -371,6 +345,58 @@ let session = {};
 try { session = JSON.parse(read('session')) || {}; } catch (e) {}
 const remember = () => { session = {pin, t:Date.now()}; keep('session', JSON.stringify(session)); };
 const expired = () => !(Date.now() - session.t < IDLE);
+// Kéo thả bằng pointer: thẻ bám theo tay, chạy được cả trên điện thoại (nhấn giữ)
+function startDrag(e, c, id) {
+  if (e.button || dragId || e.target.closest('button,input,form')) return;
+  const touch = e.pointerType !== 'mouse', r = c.getBoundingClientRect();
+  const dx = e.clientX - r.x, dy = e.clientY - r.y;
+  let x = e.clientX, y = e.clientY, lastX = x, tilt = 0, ghost, over, frame, hold;
+
+  const begin = () => {
+    dragId = id;
+    ghost = c.cloneNode(true); ghost.classList.add('ghost'); ghost.style.width = r.width + 'px';
+    document.body.append(ghost); c.classList.add('source');
+    if (touch) navigator.vibrate?.(15);
+    tick();
+  };
+  const tick = () => {
+    tilt += (Math.max(-7, Math.min(7, (x - lastX) * .6)) - tilt) * .15; lastX = x;
+    ghost.style.transform = `translate3d(${x - dx}px,${y - dy}px,0) rotate(${calm ? 0 : tilt}deg) scale(1.03)`;
+    if (y < 80) scrollBy(0, -10); else if (y > innerHeight - 80) scrollBy(0, 10);
+    const next = document.elementFromPoint(x, y)?.closest('section');
+    if (next !== over) { over?.classList.remove('over'); next?.classList.add('over'); over = next; }
+    frame = requestAnimationFrame(tick);
+  };
+  const onMove = ev => {
+    x = ev.clientX; y = ev.clientY;
+    const far = Math.hypot(x - e.clientX, y - e.clientY) > 6;
+    if (!ghost && far) { if (touch) end(); else begin(); }
+  };
+  const noScroll = ev => { if (ghost) ev.preventDefault(); };
+  const noMenu = ev => ev.preventDefault();
+  async function end(ev) {
+    clearTimeout(hold); cancelAnimationFrame(frame);
+    removeEventListener('pointermove', onMove); removeEventListener('pointerup', end);
+    removeEventListener('pointercancel', end); removeEventListener('touchmove', noScroll);
+    removeEventListener('contextmenu', noMenu);
+    if (!ghost) return;
+    over?.classList.remove('over');
+    if (ev?.type === 'pointerup' && over && unlocked) move(id, over.dataset.status);
+    const target = document.querySelector(`main article[data-id="${id}"]`);
+    if (target) {
+      target.getAnimations().forEach(a => a.cancel());
+      target.classList.add('source');
+      const b = target.getBoundingClientRect();
+      if (!calm) await ghost.animate({transform:`translate3d(${b.x}px,${b.y}px,0)`}, {duration:260, easing:'cubic-bezier(.2,1.2,.4,1)', fill:'forwards'}).finished;
+      target.classList.remove('source');
+    }
+    ghost.remove(); c.classList.remove('source'); dragId = '';
+  }
+  addEventListener('pointermove', onMove); addEventListener('pointerup', end); addEventListener('pointercancel', end);
+  addEventListener('touchmove', noScroll, {passive:false});
+  if (touch) { addEventListener('contextmenu', noMenu); hold = setTimeout(begin, 250); }
+}
+
 function lock() {
   session = {}; keep('session', '');
   unlocked = false; tasks = []; render();
@@ -413,6 +439,7 @@ addEventListener('pointerdown', e => {
   w.style.cssText = `left:${e.clientX - r.x}px;top:${e.clientY - r.y}px`;
   b.append(w); setTimeout(() => w.remove(), 500);
 });
+addEventListener('touchmove', () => {}, {passive:false}); // để Safari cho phép chặn cuộn khi đang kéo
 $('add').onclick = () => openForm();
 $('cancel').onclick = () => $('box').close();
 $('people').onchange = () => { picked = $('people').value; render(); };
