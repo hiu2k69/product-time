@@ -5,22 +5,55 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>S &amp; S Task</title>
 <style>
-:root{color-scheme:light dark}
-body{margin:0;padding:16px;font:14px/1.5 system-ui,sans-serif}
-header{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-h1{margin:0 auto 0 0;font-size:22px}
-button,input,select,textarea{font:inherit;padding:7px 10px;border-radius:8px;border:1px solid #8886}
-button{cursor:pointer}
-main{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:14px;align-items:start}
-section{background:#8881;border-radius:14px;padding:12px}
-h2{margin:0 0 10px;font-size:15px}
-article{background:Canvas;border:1px solid #8884;border-left:4px solid #2684ff;border-radius:10px;padding:12px;margin-top:10px}
-article.high{border-left-color:#e5484d}article.low{border-left-color:#8993a4}
-article p{margin:0 0 4px;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
-small{display:block;opacity:.7}
-article button{margin:8px 6px 0 0;font-size:12px}
-dialog{width:min(380px,90vw);border-radius:14px;border:1px solid #8886}
-dialog form{display:flex;flex-direction:column;gap:10px}
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap');
+:root{color-scheme:light;--bg:#f3f5fb;--col:#e9ecf5;--card:#fff;--ink:#161b33;--mute:#656d89;--line:#dde1ee;--brand:#4f46e5;--ok:#0f8a5f;--okbg:#e6f7ef}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1220;--col:#171b2e;--card:#212640;--ink:#eef0fa;--mute:#9da5c4;--line:#313757;--brand:#7c74ff;--ok:#4ade9f;--okbg:#17342d}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:14px/1.5 'Be Vietnam Pro',system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 24px;background:var(--card);border-bottom:1px solid var(--line);animation:down .5s}
+h1{margin:0 auto 0 0;font-size:22px;font-weight:700;letter-spacing:-.02em}
+#state{color:var(--mute);font-size:12px}
+input,select,textarea,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+:focus-visible{outline:3px solid var(--brand);outline-offset:1px}
+button{cursor:pointer;font-weight:600;transition:transform .15s,border-color .2s}
+button:hover{transform:translateY(-1px);border-color:var(--brand)}button:active{transform:scale(.95)}
+.add{background:var(--brand);border-color:var(--brand);color:#fff}
+.bar{width:100%;height:6px;border-radius:9px;background:var(--col);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),#22c58b);transition:width .8s}
+nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:16px 24px;color:var(--mute);font-weight:500}
+#people{min-width:220px}
+main{display:grid;grid-template-columns:repeat(3,minmax(260px,1fr));gap:16px;padding:0 24px 32px;align-items:start}
+section{--tone:#6366f1;background:var(--col);border-radius:16px;padding:12px;animation:rise .6s backwards}
+section:nth-child(2){--tone:#f59e0b}section:nth-child(3){--tone:#10b981}
+h2{display:flex;align-items:center;gap:8px;margin:2px 4px 12px;font-size:14px;font-weight:600}
+h2::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--tone)}
+h2 span{margin-left:auto;min-width:26px;padding:0 6px;border-radius:20px;background:var(--card);text-align:center;color:var(--mute)}
+.list{display:flex;flex-direction:column;gap:10px;min-height:90px}
+.list:empty::after{content:'No tasks yet';padding:28px;border:1.5px dashed var(--line);border-radius:12px;text-align:center;color:var(--mute)}
+article{--c:#2684ff;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 1px 3px #10183010;transition:box-shadow .25s}
+article:hover{box-shadow:0 12px 28px #10183026;border-color:var(--c)}
+article.high{--c:#e5484d}article.low{--c:#8993a4}
+article.done{background:var(--okbg)}
+article p{margin:0 0 6px;padding-left:10px;border-left:3px solid var(--c);font-size:15px;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
+.done p{text-decoration:line-through;color:var(--mute)}
+small{display:block;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin-top:10px}
+.row button{padding:4px 10px;font-size:12px}
+footer{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
+footer b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#fff}
+dialog{width:min(420px,92vw);padding:24px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 30px 80px #0006}
+dialog[open]{animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
+dialog::backdrop{background:#0b0e1c99;backdrop-filter:blur(5px)}
+dialog form{display:flex;flex-direction:column;gap:12px}
+.notes{margin-top:10px;max-height:180px;overflow-y:auto}
+.notes div{background:var(--col);border-radius:8px;padding:6px 10px;margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.say{display:flex;gap:6px;margin-top:8px}
+.say input{flex:1;min-width:0;padding:6px 10px}
+@keyframes down{from{transform:translateY(-100%)}}
+@keyframes rise{from{opacity:0;transform:translateY(40px)}}
+@keyframes pop{from{opacity:0;transform:translateY(30px) scale(.85)}}
+@media (max-width:800px){main{grid-template-columns:1fr;padding:0 14px 24px}header,nav{padding-inline:14px}header{position:static}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -28,20 +61,21 @@ dialog form{display:flex;flex-direction:column;gap:10px}
   <h1>S &amp; S Task</h1>
   <span id="state">Loading…</span>
   <button id="user"></button>
-  <select id="people" aria-label="View tasks of"></select>
-  <button id="add">+ New task</button>
+  <button id="add" class="add">+ New task</button>
+  <div class="bar" title="Completion progress"><i id="progress"></i></div>
 </header>
+<nav><label for="people">View tasks of</label> <select id="people"></select></nav>
 <main id="board"></main>
 <dialog id="box"><form id="f">
   <textarea name="title" rows="3" maxlength="500" required placeholder="What needs to be done?"></textarea>
   <input name="who" maxlength="40" placeholder="Assign to">
   <select name="label"><option value="normal">Normal</option><option value="high">Urgent</option><option value="low">Low</option></select>
   <input name="due" type="date">
-  <button>Save</button>
+  <button class="add">Save</button>
   <button type="button" id="cancel">Cancel</button>
 </form></dialog>
 <script>
-const API_URL = 'https://script.google.com/macros/s/AKfycbxVEbhdoLc198hG080yJC2oAZ-pYtUes6PQeYTq2-ZktlgkCpquUiNJxWHVXNYr6akJpw/exec'; // không cần nếu mở bằng link Apps Script
+const API_URL = 'DÁN_LINK_EXEC_VÀO_ĐÂY'; // không cần nếu mở bằng link Apps Script
 const inScript = typeof google !== 'undefined' && !!google.script;
 const COLS = {todo:'To do', doing:'In progress', done:'Done'};
 const $ = id => document.getElementById(id);
@@ -51,6 +85,7 @@ const owner = t => t.who || t.by || 'Anonymous';
 const read = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
 const keep = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 let me = read('me'), uid = read('uid') || Date.now().toString(36) + Math.random().toString(36).slice(2,9);
+const drafts = {};
 let tasks = [], myKey = '', picked = '', editing = null, busy = 0;
 
 function call(fn, arg) {
@@ -66,20 +101,25 @@ function render() {
   if (picked && !names.has(picked)) picked = '';
   $('people').replaceChildren(new Option('Everyone', ''), ...[...names].map(([k, n]) => new Option(n, k)));
   $('people').value = picked;
-  $('board').replaceChildren(...Object.entries(COLS).map(([key, name]) => {
+  if (!$('board').children.length) for (const [key, name] of Object.entries(COLS)) {
+    const s = el('section'), h = el('h2', name), n = el('span'), l = el('div');
+    n.id = 'n-' + key; l.id = key; l.className = 'list'; h.append(n); s.append(h, l); $('board').append(s);
+  }
+  for (const key of Object.keys(COLS)) {
     const list = tasks.filter(t => (COLS[t.status] ? t.status : 'todo') === key && (!picked || plain(owner(t)) === picked));
-    const s = el('section');
-    s.append(el('h2', name + ' (' + list.length + ')'), ...list.map(card));
-    return s;
-  }));
+    $('n-' + key).textContent = list.length;
+    $(key).replaceChildren(...list.map(card));
+  }
+  $('progress').style.width = (tasks.length ? tasks.filter(t => t.status === 'done').length / tasks.length * 100 : 0) + '%';
 }
 
 function card(t) {
   const c = el('article');
-  c.className = t.label;
-  c.append(el('p', t.title), el('small', (t.who ? 'Assigned to ' + t.who + '. ' : '') + 'Created by ' + t.by));
+  c.className = t.label + (t.status === 'done' ? ' done' : '');
+  const row = el('div'); row.className = 'row';
+  c.append(el('p', t.title), el('small', t.who ? 'Assigned to ' + t.who : ''));
   if (t.due) c.append(el('small', 'Due: ' + t.due.split('-').reverse().join('/')));
-  const btn = (text, fn) => { const b = el('button', text); b.onclick = fn; c.append(b); };
+  const btn = (text, fn) => { const b = el('button', text); b.onclick = fn; row.append(b); };
   const mine = t.key ? t.key === myKey : plain(t.by) === plain(me);
   if (mine || plain(t.who) === plain(me)) {
     for (const [key, name] of Object.entries(COLS))
@@ -89,6 +129,32 @@ function card(t) {
     btn('Edit', () => openForm(t));
     btn('Delete', () => { if (confirm('Delete this task?')) send({type:'delete', task:{id:t.id}}); });
   }
+  const name = t.by || 'Anonymous', foot = el('footer'), avatar = el('b', name[0].toUpperCase());
+  avatar.style.background = `hsl(${[...name].reduce((n, ch) => n + ch.charCodeAt(0) * 37, 0) % 360} 65% 45%)`;
+  foot.append(avatar, el('span', 'Created by ' + name));
+  const notes = el('div'); notes.className = 'notes';
+  for (const m of t.comments || []) {
+    const n = el('div', m.text);
+    n.prepend(el('small', m.name + ', ' + new Date(Number(m.time)).toLocaleString()));
+    notes.append(n);
+  }
+  const say = el('form'), input = el('input'), post = el('button', 'Send');
+  say.className = 'say'; input.maxLength = 500; input.required = true;
+  input.placeholder = 'Write a comment'; input.dataset.task = t.id;
+  input.value = drafts[t.id] || ''; input.oninput = () => drafts[t.id] = input.value;
+  say.onsubmit = async e => {
+    e.preventDefault();
+    const text = input.value.trim();
+    if (!text || post.disabled) return;
+    post.disabled = true; busy++;
+    try {
+      tasks = await call('addComment', {uid, taskId:t.id, text});
+      delete drafts[t.id]; render(); $('state').textContent = 'Synced';
+    } catch (err) { post.disabled = false; $('state').textContent = 'Comment not sent. Please try again.'; }
+    busy--;
+  };
+  say.append(input, post);
+  c.append(row, foot, notes, say);
   return c;
 }
 
@@ -105,7 +171,7 @@ async function load() {
   if (busy || document.hidden) return;
   try {
     const data = await call('getTasks');
-    if (busy) return;
+    if (busy || (document.activeElement.dataset.task && document.activeElement.value)) return; // đang gõ thì chưa vẽ lại
     if (JSON.stringify(data) !== JSON.stringify(tasks)) { tasks = data; render(); }
     $('state').textContent = 'Synced';
   } catch (e) { $('state').textContent = 'Cannot connect. Check the link.'; }
@@ -138,7 +204,7 @@ async function signIn() {
   catch (e) { setTimeout(signIn, 5000); }
 }
 
-signIn(); load();
+render(); signIn(); load();
 setInterval(load, 8000);
 </script>
 </body>
