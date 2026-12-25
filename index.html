@@ -343,7 +343,7 @@ for (const [key, name] of Object.entries(COLS)) {
 const IDLE = 5 * 60000;
 let session = {};
 try { session = JSON.parse(read('session')) || {}; } catch (e) {}
-const remember = () => { session = {pin, t:Date.now()}; keep('session', JSON.stringify(session)); };
+const remember = () => { session = {pin, key:myKey, t:Date.now()}; keep('session', JSON.stringify(session)); };
 const expired = () => !(Date.now() - session.t < IDLE);
 // Kéo thả bằng pointer: thẻ bám theo tay, chạy được cả trên điện thoại (nhấn giữ)
 function startDrag(e, c, id) {
@@ -444,9 +444,13 @@ $('add').onclick = () => openForm();
 $('cancel').onclick = () => $('box').close();
 $('people').onchange = () => { picked = $('people').value; render(); };
 $('user').onclick = lock;
-const saved = expired() ? null : session.pin;
-lock();
-if (saved && me) unlock(me, saved);
+// Còn trong phiên 5 phút thì vào thẳng, không hiện hộp PIN
+if (me && session.pin && !expired()) {
+  pin = session.pin; myKey = session.key || ''; unlocked = true; remember();
+  $('user').textContent = '👤 ' + me; $('state').textContent = 'Loading…';
+  render(); load();
+  call('logVisit', {id:uid, name:me}).then(k => { myKey = k; if (unlocked) { remember(); render(); } }).catch(() => {});
+} else lock();
 setInterval(load, 8000);
 </script>
 </body>
