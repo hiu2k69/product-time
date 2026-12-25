@@ -1,140 +1,89 @@
-📦 生产进度管理 PRO / Production Progress Management System
+# S & S Task
 
-🚀 Hệ thống quản lý tiến độ sản xuất hiện đại
+[English](#english) | [中文](#中文)
 
-🚀 Modern real-time production tracking system
+## English
 
-🚀 现代化生产进度管理系统
+A small shared task board for teams. Data is stored in Google Sheets through Google Apps Script.
 
-✨ Giới thiệu / Overview / 概述
+### Features
 
-VI:
-Hệ thống giúp theo dõi tiến độ sản xuất theo thời gian thực, trực quan hóa bằng biểu đồ, cảnh báo trễ hạn và quản lý từng giai đoạn sản xuất.
+- Three columns: To do, In progress, Done
+- Create, edit, delete and assign tasks, with priority and due date
+- Filter tasks by person
+- Comments on any task (the app offers no way to edit or delete them)
+- Progress bar, dark mode, and automatic sync about every 8 seconds
 
-EN:
-A real-time production tracking system with visual charts, deadline alerts, and multi-phase workflow management.
+### Files
 
-中文:
+| File | Purpose |
+| --- | --- |
+| `Index.html` | The web page |
+| `Code.gs` | The backend that reads and writes the Google Sheet |
 
-本系统用于实时跟踪生产进度，提供图表可视化、延期提醒以及多阶段生产管理功能。
+### Setup
 
-🚀 Tính năng chính / Key Features / 主要功能
+1. Create a Google Sheet, then open **Extensions → Apps Script**.
+2. Paste `Code.gs` into the script file. Add an HTML file named `Index` and paste in `Index.html`.
+3. Run the `setup` function once and grant permission.
+4. Choose **Deploy → New deployment → Web app**. Set **Execute as: Me** and **Who has access: Anyone**.
+5. Share the link ending in `/exec`.
 
-📊 Theo dõi tiến độ / Timeline Tracking / 进度跟踪
+To use `Index.html` outside Apps Script, put the `/exec` link into `API_URL` in that file.
 
-VI: Hiển thị tiến độ theo từng giai đoạn sản xuất
+After changing the code, choose **Deploy → Manage deployments → Edit → New version**.
 
-EN: Visualize production phases in timeline format
+### Permissions
 
-中文: 以时间轴方式展示各生产阶段进度
+| Who | Can do |
+| --- | --- |
+| Task creator | Edit, delete, move, comment |
+| Assignee | Move, comment |
+| Others | View, comment |
 
-⏱ Quản lý thời gian / Time Management / 时间管理
+### Security note
 
-VI: Tự động tính thời gian từng giai đoạn
+There is no password. Anyone with the link can read and add data, and permissions for assignees rely on the name entered. Share the link only with people you trust. Anyone with edit access to the Sheet can change all data, including comments.
 
-EN: Auto-calculate phase duration
+## 中文
 
-中文: 自动计算每个生产阶段的时间
+一个简单的团队任务看板。数据通过 Google Apps Script 保存在 Google 表格中。
 
-🚨 Cảnh báo thông minh / Smart Alerts / 智能提醒
+### 功能
 
-🟢 Bình thường / Normal / 正常
+- 三个栏目：待办（To do）、进行中（In progress）、已完成（Done）
+- 创建、编辑、删除和分配任务，可设置优先级和截止日期
+- 按成员筛选任务
+- 可以评论任何任务（网页上不能编辑或删除评论）
+- 进度条、深色模式，约每 8 秒自动同步
 
-🟡 Sắp đến hạn / Soon / 即将到期
+### 文件
 
-🔴 Trễ hạn / Overdue / 已延期
+| 文件 | 用途 |
+| --- | --- |
+| `Index.html` | 网页界面 |
+| `Code.gs` | 读写 Google 表格的后端代码 |
 
-📊 Biểu đồ trực quan / Charts / 图表可视化
+### 安装步骤
 
-VI: Sử dụng Chart.js hiển thị Gantt-style
+1. 新建一个 Google 表格，打开 **扩展程序 → Apps Script**。
+2. 把 `Code.gs` 粘贴到脚本文件中。新建一个名为 `Index` 的 HTML 文件，粘贴 `Index.html` 的内容。
+3. 运行一次 `setup` 函数并授予权限。
+4. 选择 **部署 → 新建部署 → 网页应用**。将 **执行身份** 设为“我”，**谁可以访问** 设为“任何人”。
+5. 分享以 `/exec` 结尾的链接。
 
-EN: Gantt-style visualization using Chart.js
+如果要在 Apps Script 之外使用 `Index.html`，请把 `/exec` 链接填入该文件中的 `API_URL`。
 
-中文: 使用 Chart.js 实现甘特图可视化
+修改代码后，请选择 **部署 → 管理部署 → 编辑 → 新版本**。
 
-🔍 Bộ lọc thông minh / Smart Filter / 智能筛选
+### 权限
 
-VI: Lọc theo trạng thái hoặc tên sản phẩm
+| 用户 | 可以做什么 |
+| --- | --- |
+| 任务创建者 | 编辑、删除、移动、评论 |
+| 被分配者 | 移动、评论 |
+| 其他人 | 查看、评论 |
 
-EN: Filter by status or product name
+### 安全提示
 
-中文: 按状态或产品名称筛选
-
-🛠 Công nghệ / Tech Stack / 技术栈
-
-HTML5 / CSS3
-
-JavaScript (Vanilla JS)
-
-Chart.js 📊
-
-Google Apps Script API ☁️
-
-Bootstrap (UI support)
-
-📁 Cấu trúc dự án / Project Structure / 项目结构
-production-dashboard/
-│
-├── index.html        # Giao diện chính / Main UI / 主界面
-├── style.css         # Giao diện / Styling / 样式
-├── script.js         # Logic / Logic / 逻辑
-└── README.md         # Tài liệu / Documentation / 文档
-🚀 Cách chạy / How to Run / 运行方式
-1️⃣ Clone project
-git clone https://github.com/your-repo/production-dashboard.git
-2️⃣ Mở file / Open file / 打开文件
-index.html
-
-👉 Không cần cài đặt thêm / No setup required / 无需额外安装
-
-🔗 API tích hợp / API Integration / 接口说明
-
-const API = "YOUR_GOOGLE_SCRIPT_URL";
-
-Hỗ trợ / Supports / 支持：
-
-GET: Lấy dữ liệu / Fetch data / 获取数据
-
-POST: Thêm sản phẩm / Add product / 添加产品
-
-DELETE: Xóa dữ liệu / Remove data / 删除数据
-
-📊 Logic trạng thái / Status Logic / 状态逻辑
-
-Trạng thái	EN	中文
-
-🟢 Bình thường	OK	正常
-
-🟡 Sắp trễ	Soon	即将延期
-
-🔴 Trễ hạn	Overdue	已延期
-
-💡 Điểm nổi bật / Highlights / 亮点
-
-⚡ Giao diện nhanh, nhẹ / Fast UI / 高性能界面
-
-📊 Biểu đồ trực quan / Visual chart / 图表清晰
-
-🚨 Cảnh báo thông minh / Smart alert / 智能提醒
-
-🌙 UI hiện đại (glassmorphism) / Modern UI / 现代玻璃风格
-
-📱 Responsive / Mobile friendly / 移动端适配
-
-🔥 Tương lai / Future Plan / 未来计划
-
-🔄 Drag & drop timeline
-
-👥 Multi-user system
-
-📡 Real-time sync (WebSocket)
-
-📱 Mobile app version
-
-📈 KPI dashboard nâng cao
-
-🧑‍💻 Tác giả / Author / 作者
-
-NGUYEN MINH HIEU 阮明孝
-
-Built with ❤️ for production optimization
+本应用没有密码。任何拿到链接的人都能读取和添加数据，被分配者的权限仅根据所填姓名判断。请只把链接分享给信任的人。拥有表格编辑权限的人可以修改所有数据，包括评论。
